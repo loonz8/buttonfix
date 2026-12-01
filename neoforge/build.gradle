@@ -1,26 +1,20 @@
 plugins {
     id('multiloader-common')
-    alias(libs.plugins.moddev.gradle)
+    alias(libs.plugins.neogradle.userdev)
 }
 
-neoForge {
-    version = libs.versions.neoforge.loader.get()
+runs {
+    configureEach {
+        shouldExportToIDE = false
+    }
+    client {
+        workingDirectory = layout.projectDirectory.dir('runs/client')
+    }
+    server {
+        workingDirectory = layout.projectDirectory.dir('runs/server')
+    }
+}
 
-    runs {
-        client {
-            client()
-            disableIdeRun()
-            gameDirectory = layout.projectDirectory.dir('runs/client')
-        }
-        server {
-            server()
-            disableIdeRun()
-            gameDirectory = layout.projectDirectory.dir('runs/server')
-        }
-    }
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-        }
-    }
+dependencies {
+    implementation(libs.neoforge)
 }
