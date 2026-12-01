@@ -1,26 +1,44 @@
 plugins {
     id('multiloader-common')
-    alias(libs.plugins.moddev.gradle)
+    alias(libs.plugins.forge.gradle)
+    alias(libs.plugins.forge.renamer)
 }
 
-neoForge {
-    version = libs.versions.neoforge.loader.get()
+repositories {
+    minecraft.mavenizer(it)
+    maven(fg.forgeMaven)
+    maven(fg.minecraftLibsMaven)
+}
 
+minecraft {
     runs {
-        client {
-            client()
-            disableIdeRun()
-            gameDirectory = layout.projectDirectory.dir('runs/client')
+        configureEach {
+            systemProperty('eventbus.api.strictRuntimeChecks', 'true')
         }
-        server {
-            server()
-            disableIdeRun()
-            gameDirectory = layout.projectDirectory.dir('runs/server')
-        }
-    }
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
+        register('client') {
+            workingDir = layout.projectDirectory.dir('runs/client')
+            if (System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('mac')) {
+                jvmArgs('-XstartOnFirstThread')
+            }
         }
     }
+}
+
+dependencies {
+    implementation(minecraft.dependency("net.minecraftforge:forge:${libs.versions.forge.minecraft.get()}-${libs.versions.forge.loader.get()}"))
+}
+
+tasks.named(sourceSets.main.jarTaskName, Jar) {
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+renamer.classes(tasks.named(sourceSets.main.jarTaskName, Jar)) {
+    map.from(minecraft.dependency.toSrgFile)
+    archiveClassifier = ''
+}
+
+sourceSets.configureEach {
+    def outputDir = layout.buildDirectory.dir("sourceSets/${it.name}")
+    it.output.resourcesDir = outputDir
+    it.java.destinationDirectory = outputDir
 }
