@@ -1,0 +1,21 @@
+plugins {
+    id('multiloader-common')
+    alias(libs.plugins.fabric.loom)
+}
+
+loom {
+    runs {
+        client {
+            client()
+            generateRunConfig = false
+            runDirectory = layout.projectDirectory.dir('runs/client')
+        }
+        remove(server)
+    }
+}
+
+dependencies {
+    minecraft(libs.fabric.minecraft)
+    implementation(libs.fabric.loader)
+    implementation(libs.fabric.api)
+}
