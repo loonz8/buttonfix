@@ -17,4 +17,4 @@ pluginManagement {
 }
 
 rootProject.name = 'buttonfix'
-include('fabric', 'neoforge', 'forge')
+include('fabric')
