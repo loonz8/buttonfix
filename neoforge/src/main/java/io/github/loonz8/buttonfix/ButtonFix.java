@@ -7,26 +7,29 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
-@Mod("buttonfix")
+@Mod(ButtonFix.MODID)
 public class ButtonFix {
-    @EventBusSubscriber(modid = "buttonfix", value = Dist.CLIENT)
+    public static final String MODID = "buttonfix";
+
+    @Mod.EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
     public static class ClientEvents {
 
         @SubscribeEvent
         static void onMouseClicked(ScreenEvent.MouseButtonPressed.Post event) {
-            if (getFocusedWidget(event.getScreen()) instanceof AbstractButton) {
-                event.getScreen().clearFocus();
+            GuiEventListener focused = getFocusedWidget(event.getScreen());
+            if (focused instanceof AbstractButton) {
+                focused.setFocused(false);
             }
         }
 
         @SubscribeEvent
         static void onMouseReleased(ScreenEvent.MouseButtonReleased.Post event) {
-            if (getFocusedWidget(event.getScreen()) instanceof AbstractSliderButton) {
-                event.getScreen().clearFocus();
+            GuiEventListener focused = getFocusedWidget(event.getScreen());
+            if (focused instanceof AbstractSliderButton) {
+                focused.setFocused(false);
             }
         }
 

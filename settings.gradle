@@ -13,8 +13,20 @@ pluginManagement {
                 includeGroupAndSubgroups('net.fabricmc')
             }
         }
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'NeoForged'
+                    url = uri('https://maven.neoforged.net/releases')
+                }
+            }
+            filter {
+                includeGroupAndSubgroups('net.neoforged')
+                includeGroupAndSubgroups('net.minecraftforge')
+            }
+        }
     }
 }
 
 rootProject.name = 'buttonfix'
-include('fabric', 'neoforge', 'forge')
+include('neoforge')
