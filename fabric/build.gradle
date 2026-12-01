@@ -1,6 +1,6 @@
 plugins {
     id('multiloader-common')
-    alias(libs.plugins.fabric.loom)
+    alias(libs.plugins.fabric.loom.remap)
 }
 
 loom {
@@ -16,6 +16,7 @@ loom {
 
 dependencies {
     minecraft(libs.fabric.minecraft)
-    implementation(libs.fabric.loader)
-    implementation(libs.fabric.api)
+    mappings(loom.officialMojangMappings())
+    modImplementation(libs.fabric.loader)
+    modImplementation(libs.fabric.api)
 }

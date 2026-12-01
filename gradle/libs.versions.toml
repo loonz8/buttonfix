@@ -1,22 +1,13 @@
 [versions]
-fabric-minecraft = "26.1"
+fabric-minecraft = "1.19.4"
 fabric-loader = "0.19.3"
-fabric-api = "0.145.1+26.1"
+fabric-api = "0.87.2+1.19.4"
 fabric-loom = "1.19.6"
-neoforge-loader = "20.6.144"
-moddev-gradle = "2.0.149"
-forge-minecraft = "1.21.8"
-forge-loader = "58.1.0"
-forge-eventbus-validator = "7.0.5"
-forge-gradle = "7.0.41"
 
 [libraries]
 fabric-minecraft = { module = "com.mojang:minecraft", version.ref = "fabric-minecraft" }
 fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }
 fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api" }
-eventbus-validator = { module = "net.minecraftforge:eventbus-validator", version.ref = "forge-eventbus-validator" }
 
 [plugins]
-fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric-loom" }
-moddev-gradle = { id = "net.neoforged.moddev", version.ref = "moddev-gradle" }
-forge-gradle = { id = "net.minecraftforge.gradle", version.ref = "forge-gradle" }
+fabric-loom-remap = { id = "net.fabricmc.fabric-loom-remap", version.ref = "fabric-loom" }

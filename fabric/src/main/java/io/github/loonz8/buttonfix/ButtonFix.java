@@ -16,18 +16,18 @@ public class ButtonFix implements ClientModInitializer {
     }
 
     private static void registerScreenMouseEvents(Screen screen) {
-        ScreenMouseEvents.afterMouseClick(screen).register((screenInstance, context, consumed) -> {
-            if (getFocusedWidget(screenInstance) instanceof AbstractButton) {
-                screenInstance.clearFocus();
+        ScreenMouseEvents.afterMouseClick(screen).register((screenInstance, mouseX, mouseY, button) -> {
+            GuiEventListener focused = getFocusedWidget(screenInstance);
+            if (focused instanceof AbstractButton) {
+                focused.setFocused(false);
             }
-            return false;
         });
 
-        ScreenMouseEvents.afterMouseRelease(screen).register((screenInstance, context, consumed) -> {
-            if (getFocusedWidget(screenInstance) instanceof AbstractSliderButton) {
-                screenInstance.clearFocus();
+        ScreenMouseEvents.afterMouseRelease(screen).register((screenInstance, mouseX, mouseY, button) -> {
+            GuiEventListener focused = getFocusedWidget(screenInstance);
+            if (focused instanceof AbstractSliderButton) {
+                focused.setFocused(false);
             }
-            return false;
         });
     }
 
