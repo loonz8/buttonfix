@@ -25,7 +25,6 @@ minecraft {
 
 dependencies {
     implementation(minecraft.dependency("net.minecraftforge:forge:${libs.versions.forge.minecraft.get()}-${libs.versions.forge.loader.get()}"))
-    annotationProcessor(libs.eventbus.validator)
 }
 
 sourceSets.configureEach {
