@@ -1,6 +1,7 @@
 plugins {
     id('multiloader-common')
     alias(libs.plugins.forge.gradle)
+    alias(libs.plugins.forge.renamer)
 }
 
 repositories {
@@ -25,7 +26,15 @@ minecraft {
 
 dependencies {
     implementation(minecraft.dependency("net.minecraftforge:forge:${libs.versions.forge.minecraft.get()}-${libs.versions.forge.loader.get()}"))
-    annotationProcessor(libs.eventbus.validator)
+}
+
+tasks.named(sourceSets.main.jarTaskName, Jar) {
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+renamer.classes(tasks.named(sourceSets.main.jarTaskName, Jar)) {
+    map.from(minecraft.dependency.toSrgFile)
+    archiveClassifier = ''
 }
 
 sourceSets.configureEach {
