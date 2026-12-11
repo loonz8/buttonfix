@@ -1,0 +1,16 @@
+plugins {
+    id('neogradle-conventions')
+    alias(libs.plugins.neogradle.userdev)
+}
+
+mod {
+    javaVersion = 21
+    minecraftMin = '1.20.5'
+    loaderRange = '[20.5, 20.6)'
+}
+
+sourceSets.main.resources.srcDir(layout.settingsDirectory.dir('resources/neoforge'))
+
+dependencies {
+    implementation('net.neoforged:neoforge:20.5.21-beta')
+}
