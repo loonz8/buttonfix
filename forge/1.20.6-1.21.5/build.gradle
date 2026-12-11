@@ -1,7 +1,15 @@
 plugins {
-    id "net.minecraftforge.gradle" version "${forgegradle_version}"
-    id "forge-common-conventions"
+    id('forge-conventions')
+    alias(libs.plugins.forge.gradle)
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(java_version)
-sourceSets.main.resources.srcDir parent.project.file("shared/resources")
+mod {
+    javaVersion = 21
+    minecraftMin = '1.20.6'
+    minecraftMax = '1.21.5'
+    loaderRange = '[50, 56)'
+}
+
+dependencies {
+    implementation(minecraft.dependency('net.minecraftforge:forge:1.20.6-50.2.0'))
+}

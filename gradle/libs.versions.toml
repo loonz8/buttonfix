@@ -1,0 +1,18 @@
+[versions]
+fabric-loader = "0.19.3"
+fabric-loom = "1.19.6"
+moddev-gradle = "2.0.149"
+forge-gradle = "7.0.41"
+forge-renamer = "1.1.7"
+forge-eventbus-validator = "7.0.5"
+
+[libraries]
+fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }
+eventbus-validator = { module = "net.minecraftforge:eventbus-validator", version.ref = "forge-eventbus-validator" }
+
+[plugins]
+fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric-loom" }
+fabric-loom-remap = { id = "net.fabricmc.fabric-loom-remap", version.ref = "fabric-loom" }
+moddev-gradle = { id = "net.neoforged.moddev", version.ref = "moddev-gradle" }
+forge-gradle = { id = "net.minecraftforge.gradle", version.ref = "forge-gradle" }
+forge-renamer = { id = "net.minecraftforge.renamer", version.ref = "forge-renamer" }

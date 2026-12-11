@@ -1,0 +1,15 @@
+plugins {
+    id('neoforge-conventions')
+    alias(libs.plugins.moddev.gradle)
+}
+
+mod {
+    javaVersion = 21
+    minecraftMin = '1.20.6'
+    minecraftMax = '26.3'
+    loaderRange = '[20.6, 26.4)'
+}
+
+neoForge {
+    version = '20.6.144'
+}

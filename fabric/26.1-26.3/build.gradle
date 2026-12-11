@@ -1,0 +1,16 @@
+plugins {
+    id('fabric-conventions')
+    alias(libs.plugins.fabric.loom)
+}
+
+mod {
+    javaVersion = 25
+    minecraftMin = '26.1'
+    minecraftMax = '26.3'
+}
+
+dependencies {
+    minecraft('com.mojang:minecraft:26.1')
+    implementation(libs.fabric.loader)
+    implementation('net.fabricmc.fabric-api:fabric-api:0.145.1+26.1')
+}

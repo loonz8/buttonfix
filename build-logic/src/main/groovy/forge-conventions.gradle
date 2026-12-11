@@ -1,0 +1,59 @@
+plugins {
+    id('loader-conventions')
+}
+
+mod {
+    minecraftVersionRange = mod.minecraftMin.zip(mod.minecraftMax) { min, max ->
+        min == max ? "[${min}]" : "[${min}, ${max}]"
+    }
+    templateValues.put('loader_range', mod.loaderRange)
+}
+
+sourceSets.main.resources.srcDir(layout.settingsDirectory.dir('resources/forge'))
+
+sourceSets.configureEach {
+    def outputDir = layout.buildDirectory.dir("sourceSets/${it.name}")
+    it.output.resourcesDir = outputDir
+    it.java.destinationDirectory = outputDir
+}
+
+tasks.named(sourceSets.main.compileJavaTaskName) {
+    outputs.doNotCacheIf('shares its output directory with processResources') { true }
+}
+
+tasks.named(sourceSets.main.processResourcesTaskName) {
+    outputs.doNotCacheIf('shares its output directory with compileJava') { true }
+}
+
+pluginManager.withPlugin('net.minecraftforge.gradle') {
+    repositories {
+        minecraft.mavenizer(it)
+        maven(fg.forgeMaven)
+        maven(fg.minecraftLibsMaven)
+    }
+
+    minecraft {
+        runs {
+            configureEach {
+                systemProperty('eventbus.api.strictRuntimeChecks', 'true')
+            }
+            register('client') {
+                workingDir = layout.projectDirectory.dir('runs/client')
+                if (System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('mac')) {
+                    jvmArgs('-XstartOnFirstThread')
+                }
+            }
+        }
+    }
+}
+
+pluginManager.withPlugin('net.minecraftforge.renamer') {
+    tasks.named(sourceSets.main.jarTaskName, Jar) {
+        destinationDirectory = layout.buildDirectory.dir('devlibs')
+    }
+
+    renamer.classes(tasks.named(sourceSets.main.jarTaskName, Jar)) {
+        map.from(minecraft.dependency.toSrgFile)
+        archiveClassifier = ''
+    }
+}

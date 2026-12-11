@@ -1,5 +1,7 @@
 package io.github.loonz8.buttonfix;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -13,30 +15,76 @@ import net.minecraftforge.fml.common.Mod;
 @Mod(ButtonFix.MODID)
 public final class ButtonFix {
     public static final String MODID = "buttonfix";
+    private static boolean selectionKeyPressed;
+    private static GuiEventListener maskedWidget;
+
+    private static boolean isMouseInput() {
+        return !selectionKeyPressed && Minecraft.getInstance().getLastInputType().isMouse();
+    }
+
+    private static void maskFocus(Screen screen) {
+        restoreFocus();
+        if (!isMouseInput()) {
+            return;
+        }
+        GuiEventListener focused = getFocusedWidget(screen);
+        if (focused instanceof AbstractButton || focused instanceof AbstractSliderButton) {
+            focused.setFocused(false);
+            maskedWidget = focused;
+        }
+    }
+
+    private static void restoreFocus() {
+        if (maskedWidget != null) {
+            maskedWidget.setFocused(true);
+            maskedWidget = null;
+        }
+    }
+
+    private static void clearFocus(Screen screen) {
+        ComponentPath path = screen.getCurrentFocusPath();
+        if (path != null) {
+            path.applyFocus(false);
+        }
+    }
+
+    private static GuiEventListener getFocusedWidget(Screen screen) {
+        ComponentPath path = screen.getCurrentFocusPath();
+        if (path == null) {
+            return null;
+        }
+        while (path instanceof ComponentPath.Path p) {
+            path = p.childPath();
+        }
+        return path.component();
+    }
 
     @Mod.EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
     public static class ClientModEvents {
         @SubscribeEvent
-        static void onMouseClicked(ScreenEvent.MouseButtonPressed.Post event) {
-            if (getFocusedWidget(event.getScreen()) instanceof AbstractButton) {
-                event.getScreen().clearFocus();
+        static void onKeyPressed(ScreenEvent.KeyPressed.Pre event) {
+            int key = event.getKeyCode();
+            if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_SPACE) {
+                selectionKeyPressed = true;
             }
         }
 
         @SubscribeEvent
-        static void onMouseReleased(ScreenEvent.MouseButtonReleased.Post event) {
-            if (getFocusedWidget(event.getScreen()) instanceof AbstractSliderButton) {
-                event.getScreen().clearFocus();
+        static void onMouseClicked(ScreenEvent.MouseButtonPressed.Post event) {
+            selectionKeyPressed = false;
+            if (!event.wasHandled()) {
+                clearFocus(event.getScreen());
             }
         }
 
-        private static GuiEventListener getFocusedWidget(Screen screen) {
-            ComponentPath path = screen.getCurrentFocusPath();
-            if (path == null) return null;
-            while (path instanceof ComponentPath.Path p) {
-                path = p.childPath();
-            }
-            return path.component();
+        @SubscribeEvent
+        static void onRenderPre(ScreenEvent.Render.Pre event) {
+            maskFocus(event.getScreen());
+        }
+
+        @SubscribeEvent
+        static void onRenderPost(ScreenEvent.Render.Post event) {
+            restoreFocus();
         }
     }
 }

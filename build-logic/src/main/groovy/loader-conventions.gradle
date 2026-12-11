@@ -1,0 +1,57 @@
+plugins {
+    id('java')
+}
+
+extensions.create('mod', ModExtension)
+mod {
+    modId.convention(providers.gradleProperty('mod_id'))
+    modName.convention(providers.gradleProperty('mod_name'))
+    modVersion.convention(providers.gradleProperty('mod_version'))
+    modAuthor.convention(providers.gradleProperty('mod_author'))
+
+    ['mod_id', 'mod_name', 'mod_author', 'mod_license', 'mod_description'].each {
+        templateValues.put(it, providers.gradleProperty(it))
+    }
+    templateValues.put('version', fullVersion)
+    templateValues.put('java_version', javaVersion.map { it.toString() })
+    templateValues.put('minecraft_version_range', minecraftVersionRange)
+}
+
+base.archivesName = mod.modId.map { "${it}-${project.parent.name}" }
+java.toolchain.languageVersion = mod.javaVersion.map { JavaLanguageVersion.of(it) }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    archiveVersion = mod.fullVersion
+}
+
+tasks.withType(Jar).configureEach {
+    from(layout.settingsDirectory.file('LICENSE'))
+}
+
+tasks.named(sourceSets.main.jarTaskName, Jar) {
+    manifest {
+        attributes([
+                'Specification-Title'   : mod.modName,
+                'Specification-Vendor'  : mod.modAuthor,
+                'Specification-Version' : mod.modVersion,
+                'Implementation-Title'  : project.parent.name,
+                'Implementation-Version': mod.fullVersion,
+                'Implementation-Vendor' : mod.modAuthor
+        ])
+    }
+}
+
+def templateValues = mod.templateValues
+tasks.named(sourceSets.main.processResourcesTaskName, ProcessResources) {
+    from(layout.settingsDirectory.file('icon.png'))
+
+    filesMatching(['fabric.mod.json', 'pack.mcmeta', 'META-INF/*mods.toml']) {
+        expand(templateValues.get())
+    }
+
+    inputs.property('templateValues', mod.templateValues)
+}

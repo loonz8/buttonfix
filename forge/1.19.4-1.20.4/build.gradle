@@ -1,9 +1,16 @@
 plugins {
-    id "net.minecraftforge.gradle" version "${forgegradle_version}"
-    id "net.minecraftforge.renamer" version "${renamer_version}"
-    id "multiversion-common-conventions"
-    id "forge-common-conventions"
-    id "renamer-common-conventions"
+    id('forge-conventions')
+    alias(libs.plugins.forge.gradle)
+    alias(libs.plugins.forge.renamer)
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+mod {
+    javaVersion = 17
+    minecraftMin = '1.19.4'
+    minecraftMax = '1.20.4'
+    loaderRange = '[45, 50)'
+}
+
+dependencies {
+    implementation(minecraft.dependency('net.minecraftforge:forge:1.19.4-45.4.0'))
+}
