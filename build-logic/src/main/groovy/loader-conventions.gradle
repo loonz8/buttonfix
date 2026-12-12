@@ -1,6 +1,10 @@
 plugins {
     id('java')
+    id('me.modmuss50.mod-publish-plugin')
 }
+
+def loader = project.parent.name
+def loaderLabel = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge'][loader]
 
 extensions.create('mod', ModExtension)
 mod {
@@ -54,4 +58,36 @@ tasks.named(sourceSets.main.processResourcesTaskName, ProcessResources) {
     }
 
     inputs.property('templateValues', mod.templateValues)
+}
+
+publishMods {
+    file = tasks.named(sourceSets.main.jarTaskName, Jar).flatMap { it.archiveFile }
+    modLoaders.add(loader)
+    type = STABLE
+    version = mod.fullVersion.map { fullVersion -> "${loader}-${fullVersion}" }
+    displayName = mod.modName.zip(mod.modVersion.zip(mod.versionLabel) { modVersion, minecraftLabel ->
+        "${modVersion} for ${loaderLabel} ${minecraftLabel}"
+    }) { modName, versionAndTarget -> "${modName} ${versionAndTarget}" }
+    changelog = providers.fileContents(layout.settingsDirectory.file('CHANGELOG.md')).asText
+    dryRun = providers.gradleProperty('dryRun').map { it.toBoolean() }.orElse(true)
+
+    curseforge {
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        projectId = providers.gradleProperty('curseforge_id')
+        minecraftVersionRange {
+            start = mod.minecraftMin
+            end = mod.minecraftMax
+        }
+        client = true
+    }
+
+    modrinth {
+        accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+        projectId = providers.gradleProperty('modrinth_id')
+        minecraftVersionRange {
+            start = mod.minecraftMin
+            end = mod.minecraftMax
+        }
+        environment = CLIENT_ONLY
+    }
 }

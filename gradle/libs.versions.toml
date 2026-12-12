@@ -5,6 +5,7 @@ moddev-gradle = "2.0.149"
 forge-gradle = "7.0.41"
 forge-renamer = "1.1.7"
 forge-eventbus-validator = "7.0.5"
+mod-publish-plugin = "2.2.1"
 
 [libraries]
 fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }
@@ -16,3 +17,4 @@ fabric-loom-remap = { id = "net.fabricmc.fabric-loom-remap", version.ref = "fabr
 moddev-gradle = { id = "net.neoforged.moddev", version.ref = "moddev-gradle" }
 forge-gradle = { id = "net.minecraftforge.gradle", version.ref = "forge-gradle" }
 forge-renamer = { id = "net.minecraftforge.renamer", version.ref = "forge-renamer" }
+mod-publish-plugin = { id = "me.modmuss50.mod-publish-plugin", version.ref = "mod-publish-plugin" }

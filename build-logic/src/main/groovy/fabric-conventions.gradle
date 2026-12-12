@@ -23,3 +23,18 @@ def configureLoom = {
 
 pluginManager.withPlugin('net.fabricmc.fabric-loom', configureLoom)
 pluginManager.withPlugin('net.fabricmc.fabric-loom-remap', configureLoom)
+
+publishMods {
+    modLoaders.add('quilt')
+
+    curseforge {
+        requires('fabric-api')
+    }
+    modrinth {
+        requires('fabric-api')
+    }
+}
+
+pluginManager.withPlugin('net.fabricmc.fabric-loom-remap') {
+    publishMods.file = tasks.named('remapJar').flatMap { it.archiveFile }
+}

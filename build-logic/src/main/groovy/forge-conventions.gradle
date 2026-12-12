@@ -56,4 +56,6 @@ pluginManager.withPlugin('net.minecraftforge.renamer') {
         map.from(minecraft.dependency.toSrgFile)
         archiveClassifier = ''
     }
+
+    publishMods.file = tasks.named('renameJar').flatMap { it.output }
 }
