@@ -5,10 +5,10 @@ abstract class ModExtension {
 
     ModExtension() {
         minecraftMax.convention(minecraftMin)
-        versionLabel.convention(minecraftMin.zip(minecraftMax) { min, max ->
+        minecraftLabel.convention(minecraftMin.zip(minecraftMax) { min, max ->
             min == max ? min : "${min}-${max}"
         })
-        fullVersion.convention(modVersion.zip(versionLabel) { version, label -> "${version}+${label}" })
+        releaseVersion.convention(modVersion.zip(minecraftLabel) { version, label -> "${version}+${label}" })
     }
 
     abstract Property<String> getModId()
@@ -27,9 +27,9 @@ abstract class ModExtension {
 
     abstract Property<String> getMinecraftVersionRange()
 
-    abstract Property<String> getVersionLabel()
+    abstract Property<String> getMinecraftLabel()
 
-    abstract Property<String> getFullVersion()
+    abstract Property<String> getReleaseVersion()
 
     abstract Property<String> getLoaderRange()
 

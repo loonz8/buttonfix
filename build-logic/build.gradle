@@ -1,3 +1,11 @@
 plugins {
     id('groovy-gradle-plugin')
 }
+
+repositories {
+    gradlePluginPortal()
+}
+
+dependencies {
+    implementation(libs.plugins.mod.publish.plugin.map { "${it.pluginId}:${it.pluginId}.gradle.plugin:${it.version}" })
+}

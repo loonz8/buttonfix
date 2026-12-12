@@ -1,0 +1,3 @@
+- Bump version
+- Update to MC 26.3
+- Migrate to less invasive focus masking ([fixes #2](https://github.com/loonz8/buttonfix/issues/2), [fixes fishstiz/packed_packs#79](https://github.com/fishstiz/packed_packs/issues/79))

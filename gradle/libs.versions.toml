@@ -1,5 +1,7 @@
 [versions]
 neogradle = "7.1.38"
+mod-publish-plugin = "2.2.1"
 
 [plugins]
 neogradle-userdev = { id = "net.neoforged.gradle.userdev", version.ref = "neogradle" }
+mod-publish-plugin = { id = "me.modmuss50.mod-publish-plugin", version.ref = "mod-publish-plugin" }

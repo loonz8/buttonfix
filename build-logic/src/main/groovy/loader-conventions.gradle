@@ -1,6 +1,10 @@
 plugins {
     id('java')
+    id('me.modmuss50.mod-publish-plugin')
 }
+
+def loader = project.parent.name
+def loaderLabel = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge'][loader]
 
 extensions.create('mod', ModExtension)
 mod {
@@ -12,12 +16,12 @@ mod {
     ['mod_id', 'mod_name', 'mod_author', 'mod_license', 'mod_description'].each {
         templateValues.put(it, providers.gradleProperty(it))
     }
-    templateValues.put('version', fullVersion)
+    templateValues.put('version', releaseVersion)
     templateValues.put('java_version', javaVersion.map { it.toString() })
     templateValues.put('minecraft_version_range', minecraftVersionRange)
 }
 
-base.archivesName = mod.modId.map { "${it}-${project.parent.name}" }
+base.archivesName = mod.modId.map { "${it}-${loader}" }
 java.toolchain.languageVersion = mod.javaVersion.map { JavaLanguageVersion.of(it) }
 
 tasks.withType(JavaCompile).configureEach {
@@ -25,7 +29,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.withType(AbstractArchiveTask).configureEach {
-    archiveVersion = mod.fullVersion
+    archiveVersion = mod.releaseVersion
 }
 
 tasks.withType(Jar).configureEach {
@@ -38,8 +42,8 @@ tasks.named(sourceSets.main.jarTaskName, Jar) {
                 'Specification-Title'   : mod.modName,
                 'Specification-Vendor'  : mod.modAuthor,
                 'Specification-Version' : mod.modVersion,
-                'Implementation-Title'  : project.parent.name,
-                'Implementation-Version': mod.fullVersion,
+                'Implementation-Title'  : loader,
+                'Implementation-Version': mod.releaseVersion,
                 'Implementation-Vendor' : mod.modAuthor
         ])
     }
@@ -54,4 +58,36 @@ tasks.named(sourceSets.main.processResourcesTaskName, ProcessResources) {
     }
 
     inputs.property('templateValues', mod.templateValues)
+}
+
+publishMods {
+    file = tasks.named(sourceSets.main.jarTaskName, Jar).flatMap { it.archiveFile }
+    modLoaders.add(loader)
+    type = STABLE
+    version = mod.releaseVersion.map { releaseVersion -> "${loader}-${releaseVersion}" }
+    displayName = mod.modName.zip(mod.modVersion.zip(mod.minecraftLabel) { modVersion, minecraftLabel ->
+        "${modVersion} for ${loaderLabel} ${minecraftLabel}"
+    }) { modName, versionAndTarget -> "${modName} ${versionAndTarget}" }
+    changelog = providers.fileContents(layout.settingsDirectory.file('CHANGELOG.md')).asText
+    dryRun = providers.gradleProperty('dryRun').map { it.toBoolean() }.orElse(true)
+
+    curseforge {
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        projectId = providers.gradleProperty('curseforge_id')
+        minecraftVersionRange {
+            start = mod.minecraftMin
+            end = mod.minecraftMax
+        }
+        client = true
+    }
+
+    modrinth {
+        accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+        projectId = providers.gradleProperty('modrinth_id')
+        minecraftVersionRange {
+            start = mod.minecraftMin
+            end = mod.minecraftMax
+        }
+        environment = CLIENT_ONLY
+    }
 }
